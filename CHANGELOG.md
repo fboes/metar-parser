@@ -1,5 +1,9 @@
 # Change log
 
+## [Unreleased]
+
+- Fixed dates for reports of the 31st read in a month with 30 days, and for TAF forecasts ending in the future
+
 ## [4.2.0] - 2026-11-25
 
 - Improved parsing of conditions, adding new properties for intensity and vicinity

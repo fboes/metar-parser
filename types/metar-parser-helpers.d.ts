@@ -25,5 +25,12 @@ export declare function metarCeiling(clouds: MetarCloud[]): MetarCeiling | null;
  *   visibility values into one concatenated value.
  */
 export declare function metarSplit(metarString: string): string[];
+/**
+ * @returns {Date} the latest matching date which is not in the future
+ */
 export declare function date(date: number, hours: number, minutes: number): Date;
+/**
+ * @returns {Date} the matching date closest to the `reference`, which may be before or after it
+ */
+export declare function dateClosestTo(reference: Date, date: number, hours: number, minutes: number): Date;
 //# sourceMappingURL=metar-parser-helpers.d.ts.map
