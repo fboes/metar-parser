@@ -136,20 +136,39 @@ export function metarSplit(metarString: string): string[] {
     .split(/\s+/);
 }
 
+/**
+ * METAR and TAF contain only the day of the month, but neither month nor year.
+ *
+ * @returns {Date[]} all dates matching the given values from two months before to one month after the `reference`,
+ *   leaving out months which do not have this day.
+ */
+function datesAround(reference: Date, date: number, hours: number, minutes: number): Date[] {
+  const year = reference.getUTCFullYear();
+  const month = reference.getUTCMonth();
+
+  return [month - 2, month - 1, month, month + 1]
+    .filter((m) => new Date(Date.UTC(year, m, date)).getUTCDate() === date)
+    .map((m) => new Date(Date.UTC(year, m, date, hours, minutes)));
+}
+
+/**
+ * @returns {Date} the latest matching date which is not in the future
+ */
 export function date(date: number, hours: number, minutes: number): Date {
   const now = new Date();
 
-  const d = new Date(0);
-  d.setUTCDate(date);
-  d.setUTCMonth(now.getUTCMonth());
-  d.setUTCFullYear(now.getUTCFullYear());
+  return (
+    datesAround(now, date, hours, minutes)
+      .filter((d) => d.getTime() <= now.getTime())
+      .at(-1) ?? new Date(0)
+  );
+}
 
-  d.setUTCHours(hours);
-  d.setUTCMinutes(minutes);
+/**
+ * @returns {Date} the matching date closest to the `reference`, which may be before or after it
+ */
+export function dateClosestTo(reference: Date, date: number, hours: number, minutes: number): Date {
+  const distance = (d: Date) => Math.abs(d.getTime() - reference.getTime());
 
-  if (d.getTime() > now.getTime()) {
-    d.setUTCMonth(d.getUTCMonth() - 1);
-  }
-
-  return d;
+  return datesAround(reference, date, hours, minutes).sort((a, b) => distance(a) - distance(b))[0] ?? new Date(0);
 }

@@ -425,3 +425,43 @@ TEMPO 1916/1918 1200 +DZ BKN001`, (c) => {
         });
     });
 });
+describe("Date Parsing Tests", () => {
+    [
+        { now: "2026-11-01T00:10:00Z", metar: "EDDF 312350Z", observed: "2026-10-31T23:50:00.000Z" },
+        { now: "2026-03-01T00:10:00Z", metar: "EDDF 282350Z", observed: "2026-02-28T23:50:00.000Z" },
+        { now: "2027-01-01T00:10:00Z", metar: "EDDF 312350Z", observed: "2026-12-31T23:50:00.000Z" },
+        { now: "2026-11-07T12:00:00Z", metar: "EDDF 071150Z", observed: "2026-11-07T11:50:00.000Z" },
+    ].forEach((t) => {
+        it(`${t.metar} at ${t.now}`, (c) => {
+            c.mock.timers.enable({ apis: ["Date"], now: new Date(t.now) });
+            assert.strictEqual(metarParser(t.metar).observed.toISOString(), t.observed);
+        });
+    });
+    [
+        {
+            now: "2026-11-25T12:00:00Z",
+            taf: "TAF KJFK 251130Z 2512/2612 31012KT P6SM FEW040",
+            forecastFrom: "2026-11-25T12:00:00.000Z",
+            forecastTo: "2026-11-26T12:00:00.000Z",
+        },
+        {
+            now: "2026-11-30T18:00:00Z",
+            taf: "TAF KJFK 301730Z 3018/0124 31012KT P6SM FEW040",
+            forecastFrom: "2026-11-30T18:00:00.000Z",
+            forecastTo: "2026-12-02T00:00:00.000Z",
+        },
+        {
+            now: "2027-01-01T00:10:00Z",
+            taf: "TAF EDDF 312300Z 0100/0206 24010KT 9999 SCT030",
+            forecastFrom: "2027-01-01T00:00:00.000Z",
+            forecastTo: "2027-01-02T06:00:00.000Z",
+        },
+    ].forEach((t) => {
+        it(`${t.taf} at ${t.now}`, (c) => {
+            c.mock.timers.enable({ apis: ["Date"], now: new Date(t.now) });
+            const result = metarParser(t.taf);
+            assert.strictEqual(result.forecastFrom?.toISOString(), t.forecastFrom);
+            assert.strictEqual(result.forecastTo?.toISOString(), t.forecastTo);
+        });
+    });
+});

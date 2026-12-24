@@ -117,8 +117,8 @@ function parseForecastDate(metarPart, metarObject) {
     if (!fromDate) {
         return;
     }
-    metarObject.forecastFrom = MetarParserHelpers.date(Number(fromDate), Number(fromHours), 0);
-    metarObject.forecastTo = MetarParserHelpers.date(Number(toDate), Number(toHours), 0);
+    metarObject.forecastFrom = MetarParserHelpers.dateClosestTo(metarObject.observed, Number(fromDate), Number(fromHours), 0);
+    metarObject.forecastTo = MetarParserHelpers.dateClosestTo(metarObject.observed, Number(toDate), Number(toHours), 0);
 }
 function parseVisibility(metarPart, metarObject, mode) {
     // Case: No clouds & conditions reported
